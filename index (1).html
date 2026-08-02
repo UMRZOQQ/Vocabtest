@@ -1,0 +1,1811 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#131c33">
+<title>VocabGo · 어휘 카드</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23131c33'/%3E%3Ctext x='50' y='64' font-size='42' text-anchor='middle' fill='%23f4b942' font-family='sans-serif'%3E%EB%8B%A8%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23131c33'/%3E%3Ctext x='50' y='64' font-size='42' text-anchor='middle' fill='%23f4b942' font-family='sans-serif'%3E%EB%8B%A8%3C/text%3E%3C/svg%3E">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Noto+Sans:wght@400;500;600;700;800&display=swap');
+
+:root{
+  --bg-grad-a: #1a2748;
+  --bg-grad-b: #131c33;
+  --bg-grad-c: #0e1526;
+  --bg: #131c33;
+  --bg-soft: #1c2a4d;
+  --bg-softer: #223460;
+  --paper: #fbf6ea;
+  --paper-edge: #ece3cf;
+  --ink: #23201a;
+  --coral: #ff6f61;
+  --coral-dark: #e0543f;
+  --gold: #f4b942;
+  --jade: #55c9bb;
+  --jade-soft: #dff3f0;
+  --text-light: #f3efe4;
+  --muted: #93a0c7;
+  --radius-lg: 22px;
+  --radius-md: 14px;
+}
+
+[data-theme="light"]{
+  --bg-grad-a: #ffffff;
+  --bg-grad-b: #f6f1e2;
+  --bg-grad-c: #ede2c8;
+  --bg: #f6f1e2;
+  --bg-soft: #ffffff;
+  --bg-softer: #efe6d0;
+  --text-light: #241f16;
+  --muted: #8a7f66;
+}
+
+*{ box-sizing: border-box; }
+
+button, a, input, .card, .word-row, .del-btn{
+  -webkit-tap-highlight-color: transparent;
+  tap-highlight-color: transparent;
+}
+button{
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+html,body{
+  margin:0;
+  padding:0;
+  min-height:100%;
+  background: radial-gradient(ellipse at top, var(--bg-grad-a) 0%, var(--bg-grad-b) 55%, var(--bg-grad-c) 100%);
+  color: var(--text-light);
+  font-family: 'Noto Sans', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition: background .3s ease, color .3s ease;
+}
+
+body{
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding: max(22px, env(safe-area-inset-top) + 14px) max(16px, env(safe-area-inset-right) + 4px) max(60px, env(safe-area-inset-bottom) + 30px) max(16px, env(safe-area-inset-left) + 4px);
+}
+
+.error-banner{
+  position:fixed; top:0; left:0; right:0;
+  background:#c0392b; color:#fff;
+  padding: 10px 14px;
+  font-size: 12px;
+  z-index: 99999;
+  font-family: monospace;
+  white-space: pre-wrap;
+  display:none;
+}
+
+/* ---------- Header ---------- */
+.app-header{
+  width:100%;
+  max-width: 560px;
+  text-align:center;
+  margin-bottom: 22px;
+  display:none;
+}
+.eyebrow{
+  font-size: 12.5px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+h1.title{
+  font-family: 'Black Han Sans', sans-serif;
+  font-size: clamp(32px, 8vw, 46px);
+  margin: 0 0 6px;
+  letter-spacing: .02em;
+  color: var(--text-light);
+  text-shadow: 0 2px 0 rgba(0,0,0,.15);
+}
+.title small{
+  display:block;
+  font-family: 'Noto Sans', sans-serif;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--muted);
+  margin-top: 4px;
+  letter-spacing: 0;
+}
+
+/* ---------- Shared panel ---------- */
+.panel{
+  width:100%;
+  max-width: 560px;
+  background: var(--bg-soft);
+  border: 1px solid rgba(128,128,128,.12);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  box-shadow: 0 20px 40px -20px rgba(0,0,0,.4);
+}
+
+/* ---------- Welcome screen ---------- */
+#welcome-view{
+  width:100%;
+  max-width: 440px;
+  min-height: 84vh;
+  display:flex;
+  flex-direction:column;
+}
+.welcome-toolbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  width:100%;
+}
+.welcome-credit{
+  align-self:flex-start;
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 8px;
+  font-weight: 600;
+  letter-spacing:.02em;
+}
+.welcome-center{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  gap: 6px;
+}
+.welcome-mark{
+  font-family:'Do Hyeon', sans-serif;
+  font-size: 21px;
+  color: var(--gold);
+  letter-spacing:.06em;
+  opacity:.9;
+  margin-bottom: 16px;
+}
+.welcome-title{
+  font-family:'Black Han Sans', sans-serif;
+  font-size: clamp(38px, 11vw, 54px);
+  margin: 0;
+  color: var(--text-light);
+  letter-spacing:.02em;
+}
+.welcome-start-btn{
+  width: 100%;
+  max-width: 260px;
+  padding: 17px;
+  border:none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #34d066, #22a855);
+  color:#fff;
+  font-family:'Do Hyeon', sans-serif;
+  font-size: 19px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  cursor:pointer;
+  box-shadow: 0 14px 30px -12px rgba(34,168,85,.6);
+  transition: transform .12s ease, box-shadow .12s ease;
+  margin-top: 40px;
+  position: relative;
+  z-index: 2;
+}
+.welcome-start-btn:hover{ transform: translateY(-2px); box-shadow: 0 18px 34px -12px rgba(34,168,85,.7); }
+.welcome-start-btn:active{ transform: translateY(0); }
+
+/* ---------- Icon buttons (theme toggle, home, save) ---------- */
+.icon-btn{
+  width:50px; height:50px;
+  min-width:50px;
+  border-radius:50%;
+  border:none;
+  background: var(--bg-soft);
+  color: var(--text-light);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer;
+  flex-shrink:0;
+  box-shadow: 0 6px 14px -8px rgba(0,0,0,.4);
+  transition: background .15s ease, transform .12s ease;
+  position: relative;
+  z-index: 5;
+}
+.icon-btn:hover{ background: var(--bg-softer); transform: translateY(-1px); }
+.icon-btn.save{ color: var(--gold); }
+.icon-btn svg{ pointer-events: none; }
+
+/* ---------- Language selector ---------- */
+.lang-select{ position:relative; }
+.flag-circle{
+  width:30px; height:30px;
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:16px;
+  background: rgba(128,128,128,.12);
+  box-shadow: 0 0 0 2px rgba(244,185,66,.4);
+  overflow:hidden;
+  flex-shrink:0;
+}
+.lang-dropdown{
+  position:absolute;
+  top: calc(100% + 10px);
+  right:0;
+  background: var(--bg-soft);
+  border-radius: var(--radius-md);
+  padding: 8px;
+  box-shadow: 0 20px 40px -14px rgba(0,0,0,.55);
+  border: 1px solid rgba(128,128,128,.15);
+  display:none;
+  flex-direction:column;
+  gap:2px;
+  min-width: 170px;
+  z-index: 50;
+}
+.lang-dropdown.open{ display:flex; }
+.lang-option{
+  display:flex; align-items:center; gap:10px;
+  border:none; background:transparent;
+  padding: 10px 10px;
+  border-radius: 10px;
+  cursor:pointer;
+  color: var(--text-light);
+  font-family:'Noto Sans', sans-serif;
+  font-weight:600;
+  font-size:14px;
+  text-align:left;
+}
+.lang-option:hover{ background: var(--bg-softer); }
+.lang-option.active{ background: rgba(244,185,66,.14); color: var(--gold); }
+
+/* ---------- Saved entry (in builder) ---------- */
+.builder-topbar{ display:flex; justify-content:flex-start; margin-bottom: -6px; }
+
+.edit-banner{
+  display:none;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: rgba(85,201,187,.12);
+  border: 1px solid rgba(85,201,187,.35);
+  font-size: 13px;
+  font-weight:700;
+  color: var(--text-light);
+}
+.edit-banner-done{
+  border:none;
+  background: var(--jade);
+  color:#0e2b27;
+  font-family:'Noto Sans', sans-serif;
+  font-weight:800;
+  font-size:12.5px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  cursor:pointer;
+  flex-shrink:0;
+}
+
+.saved-entry-btn{
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(244,185,66,.25);
+  background: rgba(244,185,66,.07);
+  color: var(--text-light);
+  cursor:pointer;
+  font-family:'Noto Sans', sans-serif;
+  font-weight:700;
+  font-size:14.5px;
+  margin-bottom: 16px;
+}
+.saved-entry-btn:hover{ background: rgba(244,185,66,.13); }
+.saved-entry-btn .icon{ font-size:18px; }
+.saved-entry-btn .name{ flex:1; text-align:left; }
+.saved-entry-btn .count-badge{
+  background: var(--gold); color:#2b1d02;
+  font-size:12px; font-weight:800;
+  padding: 2px 9px; border-radius:99px;
+  min-width: 20px; text-align:center;
+}
+.saved-entry-btn .chevron{ color: var(--muted); flex-shrink:0; }
+
+/* ---------- Builder view ---------- */
+#builder-view{ width:100%; max-width:560px; display:none; flex-direction:column; gap:16px; }
+
+.rows{ display:flex; flex-direction:column; gap:10px; }
+
+.word-row{
+  display:grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 8px;
+  align-items:center;
+  background: var(--paper);
+  border-radius: var(--radius-md);
+  padding: 6px;
+  border: 1px solid var(--paper-edge);
+}
+.word-row input{
+  width:100%;
+  border:none;
+  background:transparent;
+  color: var(--ink);
+  font-family:'Noto Sans', sans-serif;
+  font-size:15px;
+  font-weight:600;
+  padding: 10px 10px;
+  border-radius: 8px;
+  outline: none;
+}
+.word-row input::placeholder{ color:#a89f8c; font-weight:500; }
+.word-row input:focus{ background: rgba(85,201,187,.14); }
+.word-row .del-btn{
+  border:none;
+  background:transparent;
+  color:#c0522f;
+  width:34px;height:34px;
+  border-radius:8px;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+  transition: background .15s ease;
+}
+.word-row .del-btn:hover{ background: rgba(255,111,97,.15); }
+.word-row .del-btn:focus-visible, button:focus-visible, input:focus-visible{
+  outline: 2px solid var(--jade);
+  outline-offset: 2px;
+}
+
+.add-row-btn{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  width:100%;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  border: 1.5px dashed rgba(244,185,66,.45);
+  background: rgba(244,185,66,.06);
+  color: var(--gold);
+  font-family:'Noto Sans', sans-serif;
+  font-weight:700;
+  font-size:14.5px;
+  cursor:pointer;
+  transition: all .15s ease;
+}
+.add-row-btn:hover{ background: rgba(244,185,66,.14); border-color: var(--gold); }
+
+.hint-text{
+  font-size: 13px;
+  color: var(--muted);
+  text-align:center;
+  line-height:1.6;
+  padding: 10px 12px;
+  background: rgba(255,111,97,.06);
+  border: 1px solid rgba(255,111,97,.2);
+  border-radius: var(--radius-md);
+}
+.hint-text b{ color: var(--text-light); }
+.hint-exclaim{ color:#ff4d4d; font-weight:800; }
+
+.start-btn{
+  width:100%;
+  padding: 16px;
+  border:none;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--coral), var(--coral-dark));
+  color:#fff;
+  font-family:'Do Hyeon', sans-serif;
+  font-size: 19px;
+  letter-spacing: .03em;
+  cursor:pointer;
+  box-shadow: 0 10px 24px -10px rgba(255,111,97,.55);
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.start-btn:disabled{
+  background: #6b7186;
+  color: rgba(255,255,255,.6);
+  box-shadow:none;
+  cursor:not-allowed;
+}
+.start-btn:not(:disabled):hover{ transform: translateY(-2px); box-shadow: 0 14px 28px -10px rgba(255,111,97,.65); }
+.start-btn:not(:disabled):active{ transform: translateY(0); }
+
+/* ---------- Saved list view ---------- */
+#saved-view{ width:100%; max-width:560px; display:none; flex-direction:column; gap:16px; }
+.saved-back-link{
+  display:flex; align-items:center; gap:6px;
+  border:none; background:transparent;
+  color: var(--muted);
+  font-family:'Noto Sans', sans-serif;
+  font-weight:700; font-size:13.5px;
+  cursor:pointer;
+  align-self:flex-start;
+  padding: 6px 2px;
+}
+.saved-back-link:hover{ color: var(--gold); }
+.saved-view-title{
+  font-family:'Do Hyeon', sans-serif;
+  font-size: 24px;
+  color: var(--text-light);
+  margin: 0;
+}
+.saved-list{ display:flex; flex-direction:column; gap:10px; }
+.saved-item{
+  display:flex; align-items:center; gap:4px;
+  background: var(--paper);
+  border-radius: var(--radius-md);
+  padding: 6px;
+  border: 1px solid var(--paper-edge);
+}
+.saved-item-main{
+  flex:1;
+  display:flex; flex-direction:column; align-items:flex-start; gap:2px;
+  border:none; background:transparent;
+  padding: 10px 12px;
+  cursor:pointer;
+  text-align:left;
+}
+.saved-item-name{ font-family:'Do Hyeon', sans-serif; font-size:17px; color: var(--ink); }
+.saved-item-count{ font-size:12px; color:#8a7f68; font-weight:600; }
+.saved-item-edit{
+  width:34px; height:34px; border:none; background:transparent;
+  color:#2e8f81; border-radius:8px; cursor:pointer; flex-shrink:0;
+}
+.saved-item-edit:hover{ background: rgba(85,201,187,.18); }
+.saved-item-del{
+  width:34px; height:34px; border:none; background:transparent;
+  color:#c0522f; border-radius:8px; cursor:pointer; flex-shrink:0;
+}
+.saved-item-del:hover{ background: rgba(255,111,97,.15); }
+.empty-state{
+  padding: 30px 16px;
+  text-align:center;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height:1.6;
+  white-space: pre-line;
+}
+
+/* ---------- Card view ---------- */
+#cards-view{ width:100%; max-width: 480px; display:none; flex-direction:column; align-items:center; gap:20px; }
+
+.cards-topbar{ display:flex; align-items:center; gap:14px; width:100%; }
+.progress-wrap{ flex:1; display:flex; align-items:center; gap:12px; min-width:0; }
+.progress-track{
+  flex:1;
+  height:6px;
+  background: rgba(128,128,128,.18);
+  border-radius:99px;
+  overflow:hidden;
+}
+.progress-fill{
+  height:100%;
+  background: linear-gradient(90deg, var(--jade), var(--gold));
+  border-radius:99px;
+  transition: width .35s ease;
+}
+.progress-num{
+  font-family:'Do Hyeon', sans-serif;
+  font-size:14px;
+  color: var(--muted);
+  white-space:nowrap;
+}
+
+.stage{
+  position: relative;
+  perspective: 1400px;
+  width:100%;
+  aspect-ratio: 4 / 5;
+  max-height: 420px;
+}
+.card{
+  position:relative;
+  width:100%;
+  height:100%;
+  transition: transform .55s cubic-bezier(.2,.85,.3,1);
+  transform-style: preserve-3d;
+  cursor:pointer;
+}
+.card.flipped{ transform: rotateY(180deg); }
+.card.flash-known{ box-shadow: 0 0 0 6px rgba(46,168,105,.55), 0 24px 50px -18px rgba(0,0,0,.5); }
+.card.flash-difficult{ box-shadow: 0 0 0 6px rgba(224,84,63,.55), 0 24px 50px -18px rgba(0,0,0,.5); }
+
+.swipe-hint{
+  font-size: 12.5px;
+  color: var(--muted);
+  text-align:center;
+  font-weight:600;
+  letter-spacing:.02em;
+  margin-top: -8px;
+}
+
+.summary-panel{
+  position:absolute; inset:0;
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap: 18px;
+  background: var(--paper);
+  border-radius: 26px;
+  box-shadow: 0 24px 50px -18px rgba(0,0,0,.5);
+  border: 1px solid var(--paper-edge);
+  padding: 30px;
+  text-align:center;
+  cursor:pointer;
+}
+.summary-title{
+  font-family:'Do Hyeon', sans-serif;
+  font-size: 26px;
+  color: var(--ink);
+}
+.summary-rows{ display:flex; flex-direction:column; gap:10px; width:100%; max-width:220px; }
+.summary-row{
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  font-family:'Noto Sans', sans-serif;
+  font-weight:700;
+  font-size:15px;
+  color: var(--ink);
+}
+.summary-dot{ width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+.summary-row.known .summary-dot{ background:#2ea869; }
+.summary-row.difficult .summary-dot{ background:#e0543f; }
+.summary-row.skipped .summary-dot{ background:#a89f8c; }
+.summary-restart-hint{
+  font-size: 12.5px;
+  color: #8a7f68;
+  font-weight:600;
+  margin-top: 4px;
+}
+
+.face{
+  position:absolute; inset:0;
+  border-radius: 26px;
+  backface-visibility:hidden;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding: 30px;
+  background: var(--paper);
+  box-shadow: 0 24px 50px -18px rgba(0,0,0,.5);
+  border: 1px solid var(--paper-edge);
+  overflow:hidden;
+}
+.face .motif{ position:absolute; width: 110px; height:110px; opacity:.16; }
+.face.front .motif{ top:-18px; left:-18px; }
+.face.back .motif{ bottom:-18px; right:-18px; transform: rotate(180deg); }
+
+.face .eyebrow-tag{
+  font-family:'Noto Sans', sans-serif;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color: var(--coral-dark);
+  margin-bottom: 14px;
+}
+.face.back .eyebrow-tag{ color:#2e8f81; }
+
+.face .word{
+  font-family:'Do Hyeon', sans-serif;
+  font-size: clamp(28px, 8vw, 40px);
+  color: var(--ink);
+  line-height:1.25;
+  word-break: break-word;
+}
+
+.face .tap-hint{
+  position:absolute;
+  bottom: 20px;
+  font-size: 12.5px;
+  color: #a89f8c;
+  font-weight:600;
+}
+
+.face.back{ background: var(--jade-soft); transform: rotateY(180deg); }
+
+.card-controls{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap: 14px;
+  width:100%;
+}
+.ctrl-btn{
+  width:52px; height:52px;
+  border-radius:50%;
+  border:none;
+  background: var(--bg-soft);
+  color: var(--text-light);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer;
+  box-shadow: 0 8px 18px -8px rgba(0,0,0,.4);
+  transition: transform .12s ease, background .15s ease;
+  flex-shrink:0;
+}
+.ctrl-btn:hover{ background: var(--bg-softer); transform: translateY(-2px); }
+.ctrl-btn:active{ transform: translateY(0); }
+.ctrl-btn.primary{
+  width:64px;height:64px;
+  background: linear-gradient(135deg, var(--coral), var(--coral-dark));
+  box-shadow: 0 12px 24px -10px rgba(255,111,97,.6);
+}
+.ctrl-btn.primary:hover{ background: linear-gradient(135deg, var(--coral), var(--coral-dark)); }
+
+.bottom-row{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  align-items:center;
+  width:100%;
+  gap: 8px 18px;
+}
+.text-link-btn{
+  border:none; background:transparent;
+  color: var(--muted);
+  font-family:'Noto Sans', sans-serif;
+  font-size:13.5px;
+  font-weight:700;
+  display:flex; align-items:center; gap:6px;
+  cursor:pointer;
+  padding:8px 4px;
+}
+.text-link-btn:hover{ color: var(--gold); }
+
+.toast{
+  position:fixed;
+  bottom: 28px;
+  left:50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--bg-softer);
+  color: var(--text-light);
+  padding: 12px 20px;
+  border-radius: 99px;
+  font-size: 14px;
+  font-weight:600;
+  box-shadow: 0 12px 30px -10px rgba(0,0,0,.5);
+  opacity:0;
+  pointer-events:none;
+  transition: opacity .3s ease, transform .3s ease;
+  z-index: 10;
+  white-space:nowrap;
+  max-width: 90vw;
+  text-align:center;
+}
+.toast.show{ opacity:1; transform: translateX(-50%) translateY(0); }
+
+.modal-overlay{
+  position:fixed; inset:0;
+  background: rgba(10,14,26,.72);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index: 300;
+  padding: 20px;
+}
+.modal-overlay.show{ display:flex; }
+.modal-box{
+  background: var(--bg-soft);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  width:100%;
+  max-width: 340px;
+  box-shadow: 0 30px 60px -20px rgba(0,0,0,.6);
+  border: 1px solid rgba(128,128,128,.15);
+}
+.modal-title{ font-family:'Do Hyeon', sans-serif; font-size:20px; color: var(--text-light); margin: 0 0 6px; }
+.modal-sub{ font-size:13px; color: var(--muted); margin: 0 0 14px; }
+.modal-input{
+  width:100%;
+  padding: 13px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--paper-edge);
+  background: var(--paper);
+  color: var(--ink);
+  font-family:'Noto Sans', sans-serif;
+  font-size:15px;
+  font-weight:600;
+  outline:none;
+  margin-bottom: 18px;
+}
+.modal-input:focus{ box-shadow: 0 0 0 2px var(--jade); }
+.modal-actions{ display:flex; gap:10px; }
+.modal-btn{
+  flex:1;
+  padding: 12px;
+  border-radius: 10px;
+  border:none;
+  font-family:'Noto Sans', sans-serif;
+  font-weight:700;
+  font-size:14px;
+  cursor:pointer;
+}
+.modal-btn.cancel{ background: rgba(128,128,128,.14); color: var(--muted); }
+.modal-btn.cancel:hover{ background: rgba(128,128,128,.22); }
+.modal-btn.confirm{ background: linear-gradient(135deg, var(--coral), var(--coral-dark)); color:#fff; }
+
+@media (max-width: 380px){
+  .word-row{ grid-template-columns: 1fr 1fr auto; }
+  .word-row input{ font-size:13.5px; padding:9px 6px; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .card, .progress-fill, .ctrl-btn{ transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="error-banner" id="error-banner"></div>
+
+<!-- WELCOME VIEW -->
+<div id="welcome-view">
+  <div class="welcome-toolbar">
+    <button class="icon-btn" id="theme-toggle-btn" type="button" aria-label="Theme"></button>
+
+    <div class="lang-select" id="lang-select">
+      <button class="icon-btn" id="lang-current-btn" type="button" aria-label="Language">
+        <span class="flag-circle" id="lang-current-flag">🇺🇿</span>
+      </button>
+      <div class="lang-dropdown" id="lang-dropdown">
+        <button type="button" class="lang-option" data-lang="uz"><span class="flag-circle">🇺🇿</span><span>O'zbekcha</span></button>
+        <button type="button" class="lang-option" data-lang="en"><span class="flag-circle">🇬🇧</span><span>English</span></button>
+        <button type="button" class="lang-option" data-lang="ru"><span class="flag-circle">🇷🇺</span><span>Русский</span></button>
+        <button type="button" class="lang-option" data-lang="ko"><span class="flag-circle">🇰🇷</span><span>한국어</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="welcome-credit" id="welcome-credit" data-i18n="creditText">Umrzoq tomonidan yaratilgan</div>
+
+  <div class="welcome-center">
+    <div class="welcome-mark" id="welcome-mark" data-i18n="wordmark">Lug'at</div>
+    <h1 class="welcome-title" data-i18n="welcomeTitle">Xush kelibsiz</h1>
+    <button class="welcome-start-btn" id="welcome-start-btn" type="button" data-i18n="startBtn">Boshladik</button>
+  </div>
+</div>
+
+<div class="app-header" id="app-header">
+  <div class="eyebrow" data-i18n="headerEyebrow">Lug'at o'rganuvchilar uchun</div>
+  <h1 class="title"><span data-i18n="headerTitle">Lug'at kartochkalari</span><small data-i18n="headerSubtitle">Lug'at kartochkalari — so'zlarni qo'shing va yodlab oling</small></h1>
+</div>
+
+<!-- BUILDER VIEW -->
+<div id="builder-view" class="panel">
+  <div class="builder-topbar">
+    <button class="icon-btn" id="builder-home-btn" type="button" aria-label="Home">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>
+    </button>
+  </div>
+
+  <div class="edit-banner" id="edit-banner">
+    <span id="edit-banner-text"></span>
+    <button type="button" class="edit-banner-done" id="edit-banner-done" data-i18n="doneBtn">Tayyor</button>
+  </div>
+
+  <button class="saved-entry-btn" id="saved-entry-btn" type="button">
+    <span class="icon">🗂️</span>
+    <span class="name" data-i18n="savedEntryLabel">Saqlanganlar</span>
+    <span class="count-badge" id="saved-count-badge">0</span>
+    <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+  </button>
+
+  <div class="rows" id="rows-container"></div>
+
+  <button class="add-row-btn" id="add-row-btn" type="button">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    <span data-i18n="addWordBtn">So'z qo'shish</span>
+  </button>
+
+  <div class="hint-text" id="hint-text"></div>
+
+  <button class="start-btn" id="start-btn" type="button" disabled data-i18n="startDeckBtn">Boshladik</button>
+</div>
+
+<!-- SAVED LIST VIEW -->
+<div id="saved-view">
+  <button class="saved-back-link" id="saved-back-btn" type="button">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    <span data-i18n="backBtn">Orqaga</span>
+  </button>
+  <h2 class="saved-view-title" data-i18n="savedViewTitle">Saqlangan lug'atlar</h2>
+  <div class="saved-list" id="saved-list-container"></div>
+</div>
+
+<!-- CARDS VIEW -->
+<div id="cards-view">
+  <div class="cards-topbar">
+    <button class="icon-btn" id="home-btn" type="button" aria-label="Home">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>
+    </button>
+    <div class="progress-wrap">
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="progress-num" id="progress-num">1 / 1</div>
+    </div>
+    <button class="icon-btn save" id="save-deck-btn" type="button" aria-label="Save">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+    </button>
+  </div>
+
+  <div class="swipe-hint" id="swipe-hint" data-i18n="swipeHint">👈 Qiyin  ·  Bilaman 👉</div>
+
+  <div class="stage">
+    <div class="card" id="card">
+      <div class="face front">
+        <svg class="motif" viewBox="0 0 100 100" fill="none" stroke="#f4b942" stroke-width="2.2"><path d="M5 60 Q20 40 35 55 Q50 70 65 50 Q80 30 95 45" /><path d="M5 75 Q20 58 38 72 Q55 86 70 66 Q85 48 95 60"/></svg>
+        <div class="eyebrow-tag" data-i18n="cardFrontLabel">So'z</div>
+        <div class="word" id="front-word">word</div>
+        <div class="tap-hint" data-i18n="tapFrontHint">Tarjimani ko'rish uchun bosing</div>
+      </div>
+      <div class="face back">
+        <svg class="motif" viewBox="0 0 100 100" fill="none" stroke="#2e8f81" stroke-width="2.2"><path d="M5 60 Q20 40 35 55 Q50 70 65 50 Q80 30 95 45" /><path d="M5 75 Q20 58 38 72 Q55 86 70 66 Q85 48 95 60"/></svg>
+        <div class="eyebrow-tag" data-i18n="cardBackLabel">Tarjima</div>
+        <div class="word" id="back-word">tarjima</div>
+        <div class="tap-hint" data-i18n="tapBackHint">Yana bosing — orqaga qaytadi</div>
+      </div>
+    </div>
+
+    <div class="summary-panel" id="summary-panel">
+      <div class="summary-title" data-i18n="summaryTitle">Natija</div>
+      <div class="summary-rows">
+        <div class="summary-row known"><span class="summary-dot"></span><span id="summary-known-num">0</span> <span data-i18n="summaryKnownLabel">yodlangan</span></div>
+        <div class="summary-row difficult"><span class="summary-dot"></span><span id="summary-difficult-num">0</span> <span data-i18n="summaryDifficultLabel">qiyin</span></div>
+        <div class="summary-row skipped"><span class="summary-dot"></span><span id="summary-skipped-num">0</span> <span data-i18n="summarySkippedLabel">belgilanmagan</span></div>
+      </div>
+      <div class="summary-restart-hint" data-i18n="summaryRestartHint">Davom etish uchun suring — boshidan boshlaymiz</div>
+    </div>
+  </div>
+
+  <div class="card-controls">
+    <button class="ctrl-btn" id="prev-btn" type="button" aria-label="Previous">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <button class="ctrl-btn primary" id="flip-btn" type="button" aria-label="Flip">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2.1l4 4-4 4M3 12.6v-1.4a4 4 0 0 1 4-4h14M7 21.9l-4-4 4-4M21 11.4v1.4a4 4 0 0 1-4 4H3"/></svg>
+    </button>
+    <button class="ctrl-btn" id="next-btn" type="button" aria-label="Next">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+  </div>
+
+  <div class="bottom-row">
+    <button class="text-link-btn" id="back-btn" type="button">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      <span data-i18n="backBtn">Orqaga</span>
+    </button>
+    <button class="text-link-btn" id="shuffle-btn" type="button">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+      <span data-i18n="shuffleBtn">Aralashtirish</span>
+    </button>
+    <button class="text-link-btn" id="edit-btn" type="button">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      <span data-i18n="editBtn">Tahrirlash</span>
+    </button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="save-modal-overlay">
+  <div class="modal-box">
+    <h3 class="modal-title" data-i18n="modalTitle">Lug'atni saqlash</h3>
+    <p class="modal-sub" data-i18n="modalSub">Nom bering — masalan: 2-dars</p>
+    <input type="text" id="save-modal-input" class="modal-input" maxlength="40" />
+    <div class="modal-actions">
+      <button type="button" class="modal-btn cancel" id="save-modal-cancel" data-i18n="modalCancel">Bekor qilish</button>
+      <button type="button" class="modal-btn confirm" id="save-modal-confirm" data-i18n="modalConfirm">Saqlash</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+window.onerror = function(msg, src, line, col, err){
+  try{
+    const b = document.getElementById('error-banner');
+    if(b){
+      b.style.display = 'block';
+      b.textContent = 'Xatolik: ' + msg + ' (qator ' + line + ')';
+    }
+  }catch(e){}
+};
+
+(function(){
+
+/* ============== I18N ============== */
+const I18N = {
+  uz: {
+    langName: "O'zbekcha", flag: "🇺🇿",
+    wordmark: "Lug'at",
+    welcomeTitle: "Xush kelibsiz",
+    creditText: "Muallif: Umrzoq",
+    startBtn: "Boshladik",
+    headerEyebrow: "Lug'at o'rganuvchilar uchun",
+    headerTitle: "Lug'at kartochkalari",
+    headerSubtitle: "Lug'at kartochkalari — so'zlarni qo'shing va yodlab oling",
+    savedEntryLabel: "Saqlanganlar",
+    savedViewTitle: "Saqlangan lug'atlar",
+    savedEmpty: "Hali hech narsa saqlanmagan.\nLug'at yodlab bo'lgach, kartochka ekranidagi saqlash tugmasi orqali shu yerga qo'shing.",
+    wordsCount: (n)=> n + " ta so'z",
+    addWordBtn: "So'z qo'shish",
+    termPlaceholder: "lug'at",
+    meaningPlaceholder: "tarjima",
+    hintHTML: "<span class=\"hint-exclaim\">❗</span> <b>Hurmatli foydalanuvchi,</b> har bir qatorga bir so'z va uning tarjimasini yozing — masalan lug'at va tarjima. Xohlagancha so'z qo'shishingiz mumkin.",
+    startDeckBtn: "Boshladik",
+    cardFrontLabel: "So'z",
+    cardBackLabel: "Tarjima",
+    tapFrontHint: "Tarjimani ko'rish uchun bosing",
+    tapBackHint: "Yana bosing — orqaga qaytadi",
+    backBtn: "Orqaga",
+    shuffleBtn: "Aralashtirish",
+    editBtn: "Tahrirlash",
+    toastShuffled: "Kartalar aralashtirildi 🔀",
+    toastDeckDone: "Barchasini ko'rib chiqdingiz — qayta aralashtirildi 🔄",
+    toastSaved: (name)=> `Saqlandi: ${name} ✅`,
+    toastNoWordsToSave: "Saqlash uchun so'z topilmadi",
+    toastNoName: "Nom kiritilmadi",
+    modalTitle: "Lug'atni saqlash",
+    modalSub: "Nom bering — masalan: 2-dars",
+    modalPlaceholder: "Nomi...",
+    modalCancel: "Bekor qilish",
+    modalConfirm: "Saqlash",
+    deleteAria: "O'chirish",
+    homeAria: "Bosh menyu",
+    saveAria: "Saqlash",
+    themeAria: "Rejim",
+    langAria: "Til",
+    editingBannerPrefix: "Tahrirlanmoqda:",
+    doneBtn: "Tayyor",
+    swipeHint: "👈 Qiyin  ·  Bilaman 👉",
+    summaryTitle: "Natija",
+    summaryKnownLabel: "yodlangan",
+    summaryDifficultLabel: "qiyin",
+    summarySkippedLabel: "belgilanmagan",
+    summaryRestartHint: "Davom etish uchun suring — boshidan boshlaymiz"
+  },
+  en: {
+    langName: "English", flag: "🇬🇧",
+    wordmark: "Vocabulary",
+    welcomeTitle: "Welcome",
+    creditText: "Author: Umrzoq",
+    startBtn: "Go",
+    headerEyebrow: "For vocabulary learners",
+    headerTitle: "Vocabulary Cards",
+    headerSubtitle: "Vocabulary cards — add your words and memorize them",
+    savedEntryLabel: "Saved",
+    savedViewTitle: "Saved vocabulary",
+    savedEmpty: "Nothing saved yet.\nOnce you've memorized a list, use the save button on the cards screen to add it here.",
+    wordsCount: (n)=> n + " words",
+    addWordBtn: "Add word",
+    termPlaceholder: "dictionary",
+    meaningPlaceholder: "translation",
+    hintHTML: "<span class=\"hint-exclaim\">❗</span> <b>Dear user,</b> write one word and its translation in each row — for example dictionary and translation. You can add as many words as you like.",
+    startDeckBtn: "Go",
+    cardFrontLabel: "Word",
+    cardBackLabel: "Translation",
+    tapFrontHint: "Tap to see the translation",
+    tapBackHint: "Tap again to flip back",
+    backBtn: "Back",
+    shuffleBtn: "Shuffle",
+    editBtn: "Edit",
+    toastShuffled: "Cards shuffled 🔀",
+    toastDeckDone: "You've gone through them all — reshuffled 🔄",
+    toastSaved: (name)=> `Saved: ${name} ✅`,
+    toastNoWordsToSave: "No words to save",
+    toastNoName: "No name entered",
+    modalTitle: "Save vocabulary",
+    modalSub: "Give it a name — e.g. Lesson 2",
+    modalPlaceholder: "Name...",
+    modalCancel: "Cancel",
+    modalConfirm: "Save",
+    deleteAria: "Delete",
+    homeAria: "Home",
+    saveAria: "Save",
+    themeAria: "Theme",
+    langAria: "Language",
+    editingBannerPrefix: "Editing:",
+    doneBtn: "Done",
+    swipeHint: "👈 Hard  ·  Know it 👉",
+    summaryTitle: "Result",
+    summaryKnownLabel: "known",
+    summaryDifficultLabel: "difficult",
+    summarySkippedLabel: "unmarked",
+    summaryRestartHint: "Swipe to continue — we'll start over"
+  },
+  ru: {
+    langName: "Русский", flag: "🇷🇺",
+    wordmark: "Словарь",
+    welcomeTitle: "Добро пожаловать",
+    creditText: "Автор: Умрзок",
+    startBtn: "Начать",
+    headerEyebrow: "Для изучающих слова",
+    headerTitle: "Словарные карточки",
+    headerSubtitle: "Словарные карточки — добавляйте слова и запоминайте их",
+    savedEntryLabel: "Сохранённые",
+    savedViewTitle: "Сохранённые словари",
+    savedEmpty: "Пока ничего не сохранено.\nКогда выучите список, добавьте его сюда кнопкой сохранения на экране карточек.",
+    wordsCount: (n)=> n + " слов",
+    addWordBtn: "Добавить слово",
+    termPlaceholder: "словарь",
+    meaningPlaceholder: "перевод",
+    hintHTML: "<span class=\"hint-exclaim\">❗</span> <b>Уважаемый пользователь,</b> в каждой строке напишите одно слово и его перевод — например словарь и перевод. Вы можете добавить сколько угодно слов.",
+    startDeckBtn: "Начать",
+    cardFrontLabel: "Слово",
+    cardBackLabel: "Перевод",
+    tapFrontHint: "Нажмите, чтобы увидеть перевод",
+    tapBackHint: "Нажмите ещё раз, чтобы перевернуть обратно",
+    backBtn: "Назад",
+    shuffleBtn: "Перемешать",
+    editBtn: "Редактировать",
+    toastShuffled: "Карточки перемешаны 🔀",
+    toastDeckDone: "Вы просмотрели все — снова перемешано 🔄",
+    toastSaved: (name)=> `Сохранено: ${name} ✅`,
+    toastNoWordsToSave: "Нет слов для сохранения",
+    toastNoName: "Имя не введено",
+    modalTitle: "Сохранить словарь",
+    modalSub: "Дайте имя — например: Урок 2",
+    modalPlaceholder: "Название...",
+    modalCancel: "Отмена",
+    modalConfirm: "Сохранить",
+    deleteAria: "Удалить",
+    homeAria: "Главное меню",
+    saveAria: "Сохранить",
+    themeAria: "Режим",
+    langAria: "Язык",
+    editingBannerPrefix: "Редактирование:",
+    doneBtn: "Готово",
+    swipeHint: "👈 Сложно  ·  Знаю 👉",
+    summaryTitle: "Итог",
+    summaryKnownLabel: "выучено",
+    summaryDifficultLabel: "сложно",
+    summarySkippedLabel: "не отмечено",
+    summaryRestartHint: "Проведите пальцем, чтобы продолжить — начнём сначала"
+  },
+  ko: {
+    langName: "한국어", flag: "🇰🇷",
+    wordmark: "단어",
+    welcomeTitle: "환영합니다",
+    creditText: "저자: 우무르저크",
+    startBtn: "시작",
+    headerEyebrow: "단어 학습자를 위해",
+    headerTitle: "어휘 카드",
+    headerSubtitle: "어휘 카드 — 단어를 추가하고 외워보세요",
+    savedEntryLabel: "저장됨",
+    savedViewTitle: "저장된 단어장",
+    savedEmpty: "아직 저장된 것이 없어요.\n단어를 다 외우면 카드 화면의 저장 버튼으로 여기에 추가하세요.",
+    wordsCount: (n)=> n + "개 단어",
+    addWordBtn: "단어 추가",
+    termPlaceholder: "사전",
+    meaningPlaceholder: "번역",
+    hintHTML: "<span class=\"hint-exclaim\">❗</span> <b>사용자님,</b> 각 줄에 단어 하나와 그 번역을 적어주세요 — 예: 사전, 번역. 원하는 만큼 단어를 추가할 수 있어요.",
+    startDeckBtn: "시작",
+    cardFrontLabel: "단어",
+    cardBackLabel: "뜻",
+    tapFrontHint: "눌러서 번역 보기",
+    tapBackHint: "다시 누르면 뒤집혀요",
+    backBtn: "뒤로",
+    shuffleBtn: "섞기",
+    editBtn: "수정",
+    toastShuffled: "카드를 섞었어요 🔀",
+    toastDeckDone: "모두 확인했어요 — 다시 섞었어요 🔄",
+    toastSaved: (name)=> `저장됨: ${name} ✅`,
+    toastNoWordsToSave: "저장할 단어가 없어요",
+    toastNoName: "이름을 입력하지 않았어요",
+    modalTitle: "단어장 저장",
+    modalSub: "이름을 지어주세요 — 예: 2과",
+    modalPlaceholder: "이름...",
+    modalCancel: "취소",
+    modalConfirm: "저장",
+    deleteAria: "삭제",
+    homeAria: "홈",
+    saveAria: "저장",
+    themeAria: "모드",
+    langAria: "언어",
+    editingBannerPrefix: "수정 중:",
+    doneBtn: "완료",
+    swipeHint: "👈 어려움  ·  알아요 👉",
+    summaryTitle: "결과",
+    summaryKnownLabel: "외웠어요",
+    summaryDifficultLabel: "어려워요",
+    summarySkippedLabel: "미정",
+    summaryRestartHint: "계속하려면 넘기세요 — 처음부터 다시 시작해요"
+  }
+};
+
+let currentLang = 'uz';
+let currentTheme = 'dark';
+
+let words = []; // {id, term, meaning}
+let idCounter = 0;
+let deck = [];
+let activeSourceWords = []; // the un-shuffled list currently being studied (drives reshuffle on loop)
+let currentIndex = 0;
+let isFlipped = false;
+let savedDecks = []; // {id, name, words, createdAt}
+let navStack = [];
+let currentView = 'welcome';
+let knownCount = 0, difficultCount = 0, skippedCount = 0;
+let showingSummary = false;
+let editingDeckId = null;
+let draftWordsBackup = null;
+
+const rowsContainer = document.getElementById('rows-container');
+const addRowBtn = document.getElementById('add-row-btn');
+const startBtn = document.getElementById('start-btn');
+const welcomeView = document.getElementById('welcome-view');
+const appHeader = document.getElementById('app-header');
+const builderView = document.getElementById('builder-view');
+const savedView = document.getElementById('saved-view');
+const cardsView = document.getElementById('cards-view');
+const cardEl = document.getElementById('card');
+const frontWordEl = document.getElementById('front-word');
+const backWordEl = document.getElementById('back-word');
+const progressFill = document.getElementById('progress-fill');
+const progressNum = document.getElementById('progress-num');
+const toastEl = document.getElementById('toast');
+const savedListContainer = document.getElementById('saved-list-container');
+const savedCountBadge = document.getElementById('saved-count-badge');
+const hintTextEl = document.getElementById('hint-text');
+
+function t(){ return I18N[currentLang] || I18N.uz; }
+
+function showToast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(()=> toastEl.classList.remove('show'), 2000);
+}
+
+function newId(){ idCounter += 1; return 'w' + idCounter; }
+
+function escapeAttr(str){
+  return (str || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+}
+
+/* ---------------- Storage (fully offline, no network) ---------------- */
+const STATE_KEY = 'vocab-app-state-v4';
+
+const hasLocalStorage = () => {
+  try{
+    if(typeof window === 'undefined' || !window.localStorage) return false;
+    const tk = '__vocab_test__';
+    window.localStorage.setItem(tk, '1');
+    window.localStorage.removeItem(tk);
+    return true;
+  }catch(e){ return false; }
+};
+const storageAvailable = hasLocalStorage();
+
+function saveState(){
+  if(!storageAvailable) return;
+  try{
+    const state = {
+      view: currentView, words, deck, activeSourceWords, currentIndex, isFlipped,
+      savedDecks, navStack, lang: currentLang, theme: currentTheme,
+      knownCount, difficultCount, skippedCount, showingSummary,
+      editingDeckId, draftWordsBackup
+    };
+    window.localStorage.setItem(STATE_KEY, JSON.stringify(state));
+  }catch(e){ /* ignore write errors */ }
+}
+
+function loadState(){
+  if(!storageAvailable) return null;
+  try{
+    const raw = window.localStorage.getItem(STATE_KEY);
+    if(!raw) return null;
+    const state = JSON.parse(raw);
+    if(!state || typeof state !== 'object') return null;
+    if(Array.isArray(state.words) && state.words.length) words = state.words;
+    if(Array.isArray(state.deck)) deck = state.deck;
+    if(Array.isArray(state.activeSourceWords)) activeSourceWords = state.activeSourceWords;
+    if(typeof state.currentIndex === 'number') currentIndex = state.currentIndex;
+    if(typeof state.isFlipped === 'boolean') isFlipped = state.isFlipped;
+    if(Array.isArray(state.savedDecks)) savedDecks = state.savedDecks;
+    if(Array.isArray(state.navStack)) navStack = state.navStack;
+    if(typeof state.lang === 'string' && I18N[state.lang]) currentLang = state.lang;
+    if(state.theme === 'light' || state.theme === 'dark') currentTheme = state.theme;
+    if(typeof state.knownCount === 'number') knownCount = state.knownCount;
+    if(typeof state.difficultCount === 'number') difficultCount = state.difficultCount;
+    if(typeof state.skippedCount === 'number') skippedCount = state.skippedCount;
+    if(typeof state.showingSummary === 'boolean') showingSummary = state.showingSummary;
+    if(typeof state.editingDeckId === 'string') editingDeckId = state.editingDeckId;
+    if(Array.isArray(state.draftWordsBackup)) draftWordsBackup = state.draftWordsBackup;
+    return state.view || null;
+  }catch(e){ return null; }
+}
+
+/* ---------------- Reliable tap binding ---------------- */
+function bindTap(el, handler){
+  if(!el) return;
+  let lastFired = 0;
+  const fire = (e) => {
+    const now = Date.now();
+    if(now - lastFired < 350) return;
+    lastFired = now;
+    handler(e);
+  };
+  el.addEventListener('click', fire);
+}
+
+/* ---------------- Theme ---------------- */
+const MOON_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+const SUN_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8L6 18M18 6l1.8-1.8"/></svg>';
+
+function applyTheme(theme){
+  currentTheme = (theme === 'light') ? 'light' : 'dark';
+  if(currentTheme === 'light'){
+    document.documentElement.setAttribute('data-theme', 'light');
+  } else {
+    document.documentElement.removeAttribute('data-theme');
+  }
+  const btn = document.getElementById('theme-toggle-btn');
+  // show the icon representing the mode you'll switch TO
+  btn.innerHTML = currentTheme === 'light' ? MOON_ICON : SUN_ICON;
+  btn.setAttribute('aria-label', t().themeAria);
+}
+
+/* ---------------- Language ---------------- */
+function applyLanguage(lang){
+  if(!I18N[lang]) lang = 'uz';
+  currentLang = lang;
+  const dict = I18N[lang];
+  document.documentElement.lang = lang;
+
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const key = el.getAttribute('data-i18n');
+    if(dict[key] !== undefined){
+      el.textContent = dict[key];
+    }
+  });
+
+  hintTextEl.innerHTML = dict.hintHTML;
+
+  document.getElementById('lang-current-flag').textContent = dict.flag;
+  document.querySelectorAll('.lang-option').forEach(opt=>{
+    opt.classList.toggle('active', opt.dataset.lang === lang);
+  });
+
+  document.getElementById('home-btn').setAttribute('aria-label', dict.homeAria);
+  document.getElementById('builder-home-btn').setAttribute('aria-label', dict.homeAria);
+  document.getElementById('save-deck-btn').setAttribute('aria-label', dict.saveAria);
+  document.getElementById('theme-toggle-btn').setAttribute('aria-label', dict.themeAria);
+  document.getElementById('lang-current-btn').setAttribute('aria-label', dict.langAria);
+
+  renderRows();
+  renderSavedList();
+  renderSavedBadge();
+  if(currentView === 'cards' && deck.length){ renderCard(true); }
+}
+
+/* ---------------- Word row builder ---------------- */
+function renderRows(){
+  const dict = t();
+  rowsContainer.innerHTML = '';
+  words.forEach(w=>{
+    const row = document.createElement('div');
+    row.className = 'word-row';
+    row.innerHTML = `
+      <input type="text" placeholder="${escapeAttr(dict.termPlaceholder)}" value="${escapeAttr(w.term)}" data-id="${w.id}" data-field="term" />
+      <input type="text" placeholder="${escapeAttr(dict.meaningPlaceholder)}" value="${escapeAttr(w.meaning)}" data-id="${w.id}" data-field="meaning" />
+      <button type="button" class="del-btn" data-id="${w.id}" aria-label="${escapeAttr(dict.deleteAria)}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    `;
+    rowsContainer.appendChild(row);
+  });
+  updateStartBtnState();
+}
+
+function updateStartBtnState(){
+  const validCount = words.filter(w => w.term.trim() && w.meaning.trim()).length;
+  startBtn.disabled = validCount < 1;
+}
+
+rowsContainer.addEventListener('input', (e)=>{
+  const id = e.target.dataset.id;
+  const field = e.target.dataset.field;
+  if(!id || !field) return;
+  const w = words.find(w=>w.id === id);
+  if(w){ w[field] = e.target.value; }
+  updateStartBtnState();
+  clearTimeout(rowsContainer._saveT);
+  rowsContainer._saveT = setTimeout(saveState, 400);
+});
+
+rowsContainer.addEventListener('click', (e)=>{
+  const btn = e.target.closest('.del-btn');
+  if(!btn) return;
+  const id = btn.dataset.id;
+  words = words.filter(w=>w.id !== id);
+  if(words.length === 0){ words.push({id:newId(), term:'', meaning:''}); }
+  renderRows();
+  saveState();
+});
+
+bindTap(addRowBtn, ()=>{
+  words.push({id:newId(), term:'', meaning:''});
+  renderRows();
+  saveState();
+  const inputs = rowsContainer.querySelectorAll('.word-row');
+  const lastRow = inputs[inputs.length - 1];
+  if(lastRow) lastRow.querySelector('input').focus();
+});
+
+/* ---------------- Deck / cards ---------------- */
+function shuffleArray(arr){
+  const a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function cleanWordsCopy(list){
+  return list.map(w => ({ id: w.id || newId(), term: w.term, meaning: w.meaning }));
+}
+
+// Starts (or restarts) a study session from a given source word list.
+// This is the ONLY place that should build a fresh deck, so looping/reshuffling
+// always pulls from the correct source — this is what fixes saved decks freezing at the end.
+function startDeckFromWords(list){
+  activeSourceWords = cleanWordsCopy(list);
+  deck = shuffleArray(activeSourceWords).map(w => ({ id: w.id, term: w.term, meaning: w.meaning, _status: null }));
+  currentIndex = 0;
+  knownCount = 0; difficultCount = 0; skippedCount = 0;
+  showingSummary = false;
+}
+
+function buildDeck(){
+  const valid = words.filter(w => w.term.trim() && w.meaning.trim());
+  startDeckFromWords(valid);
+}
+
+function restartDeck(){
+  startDeckFromWords(activeSourceWords);
+  const panel = document.getElementById('summary-panel');
+  if(panel) panel.style.display = 'none';
+  cardEl.style.display = '';
+  renderCard(false);
+  saveState();
+}
+
+function renderCard(preserveFlip){
+  const w = deck[currentIndex];
+  if(!w) return;
+  if(!preserveFlip){ isFlipped = false; }
+  cardEl.classList.remove('flash-known','flash-difficult');
+  cardEl.classList.toggle('flipped', isFlipped);
+  frontWordEl.textContent = w.term;
+  backWordEl.textContent = w.meaning;
+  progressNum.textContent = `${currentIndex + 1} / ${deck.length}`;
+  progressFill.style.width = `${((currentIndex + 1) / deck.length) * 100}%`;
+}
+
+function showSummary(){
+  showingSummary = true;
+  cardEl.style.display = 'none';
+  const panel = document.getElementById('summary-panel');
+  document.getElementById('summary-known-num').textContent = knownCount;
+  document.getElementById('summary-difficult-num').textContent = difficultCount;
+  document.getElementById('summary-skipped-num').textContent = skippedCount;
+  panel.style.display = 'flex';
+  progressNum.textContent = `${deck.length} / ${deck.length}`;
+  progressFill.style.width = '100%';
+}
+
+// category: 'known' | 'difficult' | null (null = skipped, no opinion)
+function advanceCard(category){
+  if(showingSummary) return;
+  const card = deck[currentIndex];
+  if(card && card._status == null){
+    card._status = category || 'skipped';
+    if(card._status === 'known') knownCount++;
+    else if(card._status === 'difficult') difficultCount++;
+    else skippedCount++;
+  }
+  const doAdvance = () => {
+    cardEl.classList.remove('flash-known','flash-difficult');
+    if(currentIndex < deck.length - 1){
+      currentIndex += 1;
+      renderCard(false);
+    } else {
+      showSummary();
+    }
+    saveState();
+  };
+  if(category === 'known'){ cardEl.classList.add('flash-known'); setTimeout(doAdvance, 200); }
+  else if(category === 'difficult'){ cardEl.classList.add('flash-difficult'); setTimeout(doAdvance, 200); }
+  else { doAdvance(); }
+}
+
+function goPrev(){
+  if(showingSummary){
+    showingSummary = false;
+    document.getElementById('summary-panel').style.display = 'none';
+    cardEl.style.display = '';
+    renderCard(true);
+    saveState();
+    return;
+  }
+  if(currentIndex > 0){
+    currentIndex -= 1;
+    renderCard();
+    saveState();
+  }
+}
+
+function flipCard(){
+  if(showingSummary) return;
+  isFlipped = !isFlipped;
+  cardEl.classList.toggle('flipped', isFlipped);
+  saveState();
+}
+
+
+/* ---------------- Saved decks ---------------- */
+function renderSavedBadge(){
+  savedCountBadge.textContent = savedDecks.length;
+}
+
+function renderSavedList(){
+  const dict = t();
+  savedListContainer.innerHTML = '';
+  if(savedDecks.length === 0){
+    savedListContainer.innerHTML = `<div class="empty-state">${dict.savedEmpty}</div>`;
+    return;
+  }
+  savedDecks.slice().reverse().forEach(d=>{
+    const row = document.createElement('div');
+    row.className = 'saved-item';
+    row.innerHTML = `
+      <button type="button" class="saved-item-main" data-id="${d.id}">
+        <span class="saved-item-name">${escapeAttr(d.name)}</span>
+        <span class="saved-item-count">${dict.wordsCount(d.words.length)}</span>
+      </button>
+      <button type="button" class="saved-item-edit" data-id="${d.id}" aria-label="${escapeAttr(dict.editBtn)}">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      </button>
+      <button type="button" class="saved-item-del" data-id="${d.id}" aria-label="${escapeAttr(dict.deleteAria)}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    `;
+    savedListContainer.appendChild(row);
+  });
+}
+
+function enterEditMode(id){
+  const d = savedDecks.find(x=>x.id === id);
+  if(!d) return;
+  draftWordsBackup = words;
+  editingDeckId = id;
+  words = d.words.length ? cleanWordsCopy(d.words) : [{id:newId(), term:'', meaning:''}];
+  renderRows();
+  updateEditBanner();
+  switchView('builder');
+}
+
+function exitEditMode(){
+  if(editingDeckId){
+    const d = savedDecks.find(x=>x.id === editingDeckId);
+    if(d){
+      const valid = words.filter(w => w.term.trim() && w.meaning.trim());
+      d.words = cleanWordsCopy(valid);
+      renderSavedBadge();
+    }
+    editingDeckId = null;
+  }
+  if(draftWordsBackup){
+    words = draftWordsBackup;
+    draftWordsBackup = null;
+  } else if(words.length === 0){
+    words = [{id:newId(), term:'', meaning:''}];
+  }
+  renderRows();
+  updateEditBanner();
+}
+
+function maybeExitEditMode(leavingView){
+  if(editingDeckId && leavingView === 'builder'){
+    exitEditMode();
+  }
+}
+
+function updateEditBanner(){
+  const banner = document.getElementById('edit-banner');
+  if(!banner) return;
+  if(editingDeckId){
+    const d = savedDecks.find(x=>x.id === editingDeckId);
+    document.getElementById('edit-banner-text').textContent = `${t().editingBannerPrefix} ${d ? d.name : ''}`;
+    banner.style.display = 'flex';
+  } else {
+    banner.style.display = 'none';
+  }
+}
+
+savedListContainer.addEventListener('click', (e)=>{
+  const openBtn = e.target.closest('.saved-item-main');
+  const editBtnEl = e.target.closest('.saved-item-edit');
+  const delBtn = e.target.closest('.saved-item-del');
+  if(openBtn){
+    const id = openBtn.dataset.id;
+    const d = savedDecks.find(x=>x.id === id);
+    if(!d || !d.words.length) return;
+    startDeckFromWords(d.words);
+    switchView('cards');
+    renderCard(false);
+    return;
+  }
+  if(editBtnEl){
+    enterEditMode(editBtnEl.dataset.id);
+    return;
+  }
+  if(delBtn){
+    const id = delBtn.dataset.id;
+    savedDecks = savedDecks.filter(x=>x.id !== id);
+    renderSavedList();
+    renderSavedBadge();
+    saveState();
+  }
+});
+
+function openSaveModal(){
+  if(!deck.length){ showToast(t().toastNoWordsToSave); return; }
+  const overlay = document.getElementById('save-modal-overlay');
+  const input = document.getElementById('save-modal-input');
+  input.value = '';
+  input.placeholder = t().modalPlaceholder;
+  overlay.classList.add('show');
+  setTimeout(()=>{ input.focus(); }, 60);
+}
+
+function closeSaveModal(){
+  document.getElementById('save-modal-overlay').classList.remove('show');
+}
+
+function confirmSaveDeck(){
+  const input = document.getElementById('save-modal-input');
+  const trimmed = input.value.trim();
+  if(!trimmed){ showToast(t().toastNoName); input.focus(); return; }
+  const snapshot = deck.map(w => ({ id: 'w' + (++idCounter), term: w.term, meaning: w.meaning }));
+  savedDecks.push({ id: 'd' + Date.now(), name: trimmed, words: snapshot, createdAt: Date.now() });
+  renderSavedBadge();
+  closeSaveModal();
+  showToast(t().toastSaved(trimmed));
+  words = [{id:newId(), term:'', meaning:''}];
+  renderRows();
+  switchView('builder');
+  saveState();
+}
+
+/* ---------------- View navigation (with back stack) ---------------- */
+function applyViewVisibility(){
+  welcomeView.style.display = currentView === 'welcome' ? 'flex' : 'none';
+  appHeader.style.display = currentView === 'welcome' ? 'none' : 'block';
+  builderView.style.display = currentView === 'builder' ? 'flex' : 'none';
+  savedView.style.display = currentView === 'saved' ? 'flex' : 'none';
+  cardsView.style.display = currentView === 'cards' ? 'flex' : 'none';
+  if(currentView === 'saved'){ renderSavedList(); renderSavedBadge(); }
+}
+
+function switchView(view, opts){
+  opts = opts || {};
+  const push = opts.push !== false;
+  maybeExitEditMode(currentView);
+  if(push && currentView !== view){ navStack.push(currentView); }
+  currentView = view;
+  applyViewVisibility();
+  saveState();
+}
+
+function goHome(){
+  maybeExitEditMode(currentView);
+  navStack = [];
+  currentView = 'welcome';
+  applyViewVisibility();
+  saveState();
+}
+
+function goBack(){
+  maybeExitEditMode(currentView);
+  const prev = navStack.pop();
+  currentView = prev || 'welcome';
+  applyViewVisibility();
+  saveState();
+}
+
+/* ---------------- Hardware back button (Android) ---------------- */
+function handleHardwareBack(){
+  const overlay = document.getElementById('save-modal-overlay');
+  if(overlay.classList.contains('show')){ closeSaveModal(); return; }
+  if(langDropdown.classList.contains('open')){ langDropdown.classList.remove('open'); return; }
+  if(currentView === 'cards' && showingSummary){ goPrev(); return; }
+  if(currentView === 'welcome'){
+    try{
+      if(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App){
+        window.Capacitor.Plugins.App.exitApp();
+      }
+    }catch(e){}
+    return;
+  }
+  goBack();
+}
+
+try{
+  if(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App){
+    window.Capacitor.Plugins.App.addListener('backButton', handleHardwareBack);
+  }
+}catch(e){}
+
+/* ---------------- Wire up buttons ---------------- */
+bindTap(document.getElementById('welcome-start-btn'), ()=>{
+  switchView('builder');
+});
+
+bindTap(startBtn, ()=>{
+  if(startBtn.disabled) return;
+  buildDeck();
+  if(deck.length === 0) return;
+  switchView('cards');
+  renderCard(false);
+});
+
+bindTap(document.getElementById('saved-entry-btn'), ()=>{
+  switchView('saved');
+});
+
+bindTap(document.getElementById('saved-back-btn'), goBack);
+bindTap(document.getElementById('home-btn'), goHome);
+bindTap(document.getElementById('builder-home-btn'), goHome);
+bindTap(document.getElementById('back-btn'), goBack);
+bindTap(document.getElementById('save-deck-btn'), openSaveModal);
+bindTap(document.getElementById('save-modal-cancel'), closeSaveModal);
+bindTap(document.getElementById('save-modal-confirm'), confirmSaveDeck);
+document.getElementById('save-modal-input').addEventListener('keydown', (e)=>{
+  if(e.key === 'Enter'){ e.preventDefault(); confirmSaveDeck(); }
+});
+document.getElementById('save-modal-overlay').addEventListener('click', (e)=>{
+  if(e.target.id === 'save-modal-overlay') closeSaveModal();
+});
+
+bindTap(document.getElementById('edit-btn'), ()=>{
+  switchView('builder');
+});
+
+bindTap(document.getElementById('edit-banner-done'), goBack);
+
+bindTap(document.getElementById('shuffle-btn'), ()=>{
+  restartDeck();
+  showToast(t().toastShuffled);
+});
+
+bindTap(document.getElementById('flip-btn'), flipCard);
+cardEl.addEventListener('click', flipCard);
+bindTap(document.getElementById('next-btn'), (e)=>{
+  if(e && e.stopPropagation) e.stopPropagation();
+  if(showingSummary){ restartDeck(); return; }
+  advanceCard(null);
+});
+bindTap(document.getElementById('prev-btn'), (e)=>{ if(e && e.stopPropagation) e.stopPropagation(); goPrev(); });
+bindTap(document.getElementById('summary-panel'), restartDeck);
+
+/* theme + language controls */
+bindTap(document.getElementById('theme-toggle-btn'), ()=>{
+  applyTheme(currentTheme === 'light' ? 'dark' : 'light');
+  saveState();
+});
+
+const langDropdown = document.getElementById('lang-dropdown');
+bindTap(document.getElementById('lang-current-btn'), ()=>{
+  langDropdown.classList.toggle('open');
+});
+document.querySelectorAll('.lang-option').forEach(opt=>{
+  bindTap(opt, ()=>{
+    applyLanguage(opt.dataset.lang);
+    langDropdown.classList.remove('open');
+    saveState();
+  });
+});
+document.addEventListener('click', (e)=>{
+  if(!document.getElementById('lang-select').contains(e.target)){
+    langDropdown.classList.remove('open');
+  }
+});
+
+document.addEventListener('keydown', (e)=>{
+  if(currentView !== 'cards') return;
+  if(showingSummary){
+    if(e.key === 'ArrowLeft'){ goPrev(); }
+    else if(e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); restartDeck(); }
+    return;
+  }
+  if(e.key === 'ArrowRight') advanceCard('known');
+  if(e.key === 'ArrowLeft') advanceCard('difficult');
+  if(e.key === 'ArrowDown' || e.key === 'ArrowUp') advanceCard(null);
+  if(e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); flipCard(); }
+});
+
+// Reels-style swipe: horizontal = categorize (right=known/green, left=difficult/red), vertical = skip
+let touchStartX = null, touchStartY = null;
+const stage = document.querySelector('.stage');
+stage.addEventListener('touchstart', (e)=>{
+  touchStartX = e.changedTouches[0].clientX;
+  touchStartY = e.changedTouches[0].clientY;
+}, {passive:true});
+stage.addEventListener('touchend', (e)=>{
+  if(touchStartX === null) return;
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  const dy = e.changedTouches[0].clientY - touchStartY;
+  const absDx = Math.abs(dx), absDy = Math.abs(dy);
+  const threshold = 55;
+  touchStartX = null; touchStartY = null;
+
+  if(Math.max(absDx, absDy) < threshold) return; // treat as a tap, handled separately (flip)
+
+  if(showingSummary){ restartDeck(); return; }
+
+  if(absDx > absDy){
+    advanceCard(dx > 0 ? 'known' : 'difficult');
+  } else {
+    advanceCard(null);
+  }
+}, {passive:true});
+
+/* ---------------- Init / restore exact previous state ---------------- */
+const savedViewName = loadState();
+
+if(words.length === 0){
+  words = [{id:newId(), term:'', meaning:''}];
+} else {
+  idCounter = words.reduce((max, w) => {
+    const n = parseInt(String(w.id || '').replace('w',''), 10);
+    return isNaN(n) ? max : Math.max(max, n);
+  }, 0);
+  savedDecks.forEach(d=>{
+    d.words.forEach(w=>{
+      const n = parseInt(String(w.id || '').replace('w',''), 10);
+      if(!isNaN(n)) idCounter = Math.max(idCounter, n);
+    });
+  });
+}
+
+applyTheme(currentTheme);
+applyLanguage(currentLang);
+updateEditBanner();
+
+if(savedViewName === 'cards' && deck.length > 0){
+  currentView = 'cards';
+  applyViewVisibility();
+  if(showingSummary){
+    showSummary();
+  } else if(deck[currentIndex]){
+    renderCard(true);
+  } else {
+    currentIndex = 0;
+    if(deck[0]) renderCard(true);
+  }
+} else if(savedViewName === 'builder' || savedViewName === 'saved'){
+  currentView = savedViewName;
+  applyViewVisibility();
+} else {
+  currentView = 'welcome';
+  applyViewVisibility();
+}
+
+})();
+</script>
+
+</body>
+</html>
